@@ -88,6 +88,10 @@ ul {
   font-size: clamp(24px, 5vh, 40px);
   font-weight: bold;
 }
+/* A long answer starts at its first digit; scroll down for the rest */
+.caltoptext2.is-answer {
+  flex-direction: column;
+}
 
 .calbot {
   flex: 5 1 0;

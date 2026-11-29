@@ -1,60 +1,76 @@
 import React, { useState } from "react";
+import { evaluate, format } from "../utils/calculate";
+
+const DIVIDE_BY_ZERO = "Can't divide by 0";
+const initialState = {
+  expression: "",
+  answer: null, // set after "=" until the next key press
+  previous: null, // last answer at full precision
+};
+
+// Adds a digit, decimal point or operator to the expression
+const append = (expression, key) => {
+  const number = expression.match(/[\d.]*$/)[0]; // number being typed
+
+  if (key === ".") {
+    if (number.includes(".")) return expression;
+    return expression + (number ? "." : "0.");
+  }
+  if (/\d/.test(key)) {
+    // no leading zeros such as "05"
+    return number === "0" ? expression.slice(0, -1) + key : expression + key;
+  }
+  // an operator replaces a trailing operator or decimal point
+  const base = expression.replace(/[+\-*/%.]$/, "");
+  if (!base) return key === "-" ? key : "";
+  return base + key;
+};
+
+const press = (state, key) => {
+  const { expression, answer, previous } = state;
+  const failed = answer === DIVIDE_BY_ZERO;
+
+  if (key === "C") return initialState;
+
+  if (key === "del") {
+    if (failed) return initialState;
+    const next = (answer ?? expression).slice(0, -1);
+    const keep = answer === null && previous && next.startsWith(previous.text);
+    return { expression: next, answer: null, previous: keep ? previous : null };
+  }
+
+  if (key === "=") {
+    if (answer !== null) return state;
+    try {
+      const value = evaluate(expression, previous);
+      if (value === null) return state;
+      const text = format(value);
+      return { expression, answer: text, previous: { text, value } };
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      return { expression, answer: DIVIDE_BY_ZERO, previous: null };
+    }
+  }
+
+  if (answer === null) {
+    return { ...state, expression: append(expression, key) };
+  }
+  // After "=": an operator continues from the answer, a number starts afresh
+  const isOperator = /[+\-*/%]/.test(key);
+  const base = isOperator && !failed ? answer : "";
+  return {
+    expression: append(base, key),
+    answer: null,
+    previous: base ? previous : null,
+  };
+};
 
 const Calculator = () => {
-  const [value, setValue] = useState("");
-  const [result, setResult] = useState("");
+  const [{ expression, answer }, setState] = useState(initialState);
 
   const clickHandler = (e) => {
-    var v = e.target.value;
-    if (
-      v === "+" ||
-      v === "-" ||
-      v === "/" ||
-      v === "*" ||
-      v === "%" ||
-      v === "."
-    ) {
-      var str1 = value;
-      var last = value.charAt(value.length - 1);
-      if (
-        last === "+" ||
-        last === "-" ||
-        last === "/" ||
-        last === "*" ||
-        last === "." ||
-        last === "%"
-      ) {
-        var str2 = str1.slice(0, -1) + v;
-        setResult(str2);
-        setValue(str2);
-      } else {
-        setResult(result.concat(v));
-        setValue(value.concat(v));
-      }
-    } else {
-      setResult(result.concat(v));
-      setValue(value.concat(v));
-    }
-  };
-
-  const deleteLastValue = (e) => {
-    setResult(result.slice(0, -1));
-    setValue(result.slice(0, -1));
-  };
-  const clearHandler = (e) => {
-    setResult("");
-    setValue("");
-  };
-  const calculate = (e) => {
-    let inPersantage = value.includes("%");
-    if (inPersantage) {
-      let a = value.split("%");
-      let temp = ((a[1] / 100) * a[0]).toFixed(2);
-      setResult(temp);
-    } else {
-      // eslint-disable-next-line
-      setResult(eval(result).toFixed(2).toString());
-    }
+    const key = e.target.value;
+    setState((state) => press(state, key));
   };
 
   const char = [
@@ -82,8 +98,10 @@ const Calculator = () => {
   return (
     <div className="caldiv">
       <div className="caltop">
-        <div className="caltoptext1">{value}</div>
-        <div className="caltoptext2">{result}</div>
+        <div className="caltoptext1">{expression}</div>
+        <div className={`caltoptext2${answer !== null ? " is-answer" : ""}`}>
+          {answer ?? expression}
+        </div>
       </div>
       <div className="calbot">
         <div className="calbotinn">
@@ -92,15 +110,7 @@ const Calculator = () => {
               return (
                 <li key={i}>
                   <input
-                    onClick={
-                      item === "C"
-                        ? clearHandler
-                        : item === "del"
-                        ? deleteLastValue
-                        : item === "="
-                        ? calculate
-                        : clickHandler
-                    }
+                    onClick={clickHandler}
                     type="button"
                     value={item}
                   />
