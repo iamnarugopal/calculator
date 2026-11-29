@@ -1,75 +1,137 @@
 body {
   font-family: "Quicksand", sans-serif;
-  background: #10495e;
+  background: linear-gradient(135deg, #e0f7fa 0%, #e3edff 50%, #ede7fb 100%);
+  color: #1d2b45;
 }
-#root{
+#root {
   height: 100vh;
+  height: 100dvh; /* excludes mobile browser toolbars */
 }
 ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
+
+.header {
+  padding: clamp(8px, 2vh, 20px) 0;
+  text-align: center;
+}
+.header h1 {
+  margin: 0;
+  color: #1d2b45;
+  font-weight: bold;
+  font-size: clamp(22px, 4.5vh, 40px);
+}
+.header img {
+  height: 0.9em;
+  vertical-align: -0.08em;
+  filter: brightness(0) invert(0.15); /* the logo file is white */
+}
+
+/* Takes whatever height is left between header and footer.
+   The page only scrolls when the screen is shorter than min-height allows. */
 .section_div {
-  width: 100%;
-  padding: 50px 0;
+  flex: 1 0 0;
+  min-height: 336px;
+  padding: 8px 16px;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
 }
-.caldiv {
-  border-radius: 5px;
-  box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-.caltop {
-  display: flex;
-  flex-direction: column;
-  text-align: right;
-  min-height: 180px;
-  background-color: #fff;
+.calwrap {
+  flex: 0 1 620px;
+  min-height: 320px;
+  width: 100%;
+  max-width: 380px;
 }
 
-.caltoptext1 {
-  flex-grow: 1;
-  min-height: 80px;
-  padding: 20px;
-  font-size: 20px;
+.caldiv {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(29, 43, 69, 0.22);
+  overflow: hidden;
+}
+
+/* column-reverse keeps the latest characters visible when text overflows */
+.caltop {
+  flex: 2 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(8px, 1.5vh, 16px) 18px;
+  text-align: right;
+  background-color: #fff;
+}
+.caltoptext1,
+.caltoptext2 {
+  display: flex;
+  flex-direction: column-reverse;
+  overflow-y: auto;
+  line-height: 1.25;
   word-break: break-all;
+}
+.caltoptext1 {
+  flex: 1 1 0;
+  min-height: 0;
+  color: #5c6b70;
+  font-size: clamp(14px, 2.6vh, 20px);
 }
 .caltoptext2 {
-  flex-shrink: 0;
-  padding: 20px;
-  font-size: 40px;
-  word-break: break-all;
+  flex: 0 0 auto;
+  max-height: 2.5em; /* two full lines, then scroll */
+  color: #1d2325;
+  font-size: clamp(24px, 5vh, 40px);
+  font-weight: bold;
 }
+
 .calbot {
+  flex: 5 1 0;
+  min-height: 0;
   background-color: #1d2325;
 }
+.calbotinn {
+  height: 100%;
+}
 .calbotinn ul {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  height: 100%;
 }
 .calbotinn li {
-  flex-basis: 25%;
-  /* border: 1px solid rgba(255, 255, 255, 0.1); */
+  min-height: 0;
 }
 .calbotinn li input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
   color: #fff;
   background: none;
   border: none;
-  outline: none;
   text-align: center;
-  padding: 20px 0;
-  width: 100%;
-  font-size: 25px;
-
-  transition: all 0.3s;
+  font-size: clamp(18px, 3.4vh, 26px);
+  touch-action: manipulation; /* no double-tap zoom on fast typing */
+  transition: background-color 0.2s;
 }
 
-.calbotinn li input:hover {
-  background-color: #111516;
-  transition: all 0.3s;
+/* Translucent shades keep the purple and orange keys their own colour */
+@media (hover: hover) {
+  .calbotinn li input:hover {
+    background-color: rgba(0, 0, 0, 0.25);
+  }
+}
+.calbotinn li input:active {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+.calbotinn li input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
 }
 
 .calbotinn li:nth-child(3),
@@ -80,57 +142,54 @@ ul {
   background-color: #5e4bb6;
 }
 .calbotinn li:nth-child(19) {
+  grid-column: span 2;
   background-color: #ed5700;
-  flex-basis: 50%;
 }
-.header {
-  padding: 15px 0;
-  text-align: center;
-}
-.header h1 {
-  color: #fff;
-  font-weight: bold;
-}
-.header img {
-  height: 35px;
-}
+
 .footer {
-  padding: 20px 0;
+  padding: clamp(8px, 1.8vh, 20px) 16px;
   text-align: center;
-  color: #fff;
+  color: #1d2b45;
   width: 100%;
+  font-size: clamp(12px, 2vh, 16px);
 }
 .footer p {
   margin: 0;
 }
 .footer a {
-  color: #fff;
+  color: #5e4bb6;
   font-weight: bold;
   text-decoration: none;
 }
 
-@media (max-width: 1200px) {
-  body {
-    padding: 0;
-  }
-  .section_div {padding: 20px 0;}
+/* Short landscape screens: display beside the keypad */
+@media (orientation: landscape) and (max-height: 500px) {
+  .header,
   .footer {
-    position: static;
+    padding: 4px 16px;
   }
-}
-@media (max-width: 575px) {
+  .section_div {
+    min-height: 228px;
+    padding: 4px 16px;
+  }
+  .calwrap {
+    min-height: 220px;
+    max-width: 640px;
+  }
+  .caldiv {
+    flex-direction: row;
+  }
+  .caltop {
+    flex: 2 1 0;
+    min-width: 0;
+  }
+  .calbot {
+    flex: 3 1 0;
+  }
   .caltoptext1 {
-    min-height: 60px;
-    padding: 10px;
-}.caltop {
-  min-height: 100px;
-}
-.caltoptext2 {
-  padding: 10px;
-  font-size: 30px;
-  font-weight: bold;
-}
-.calbotinn li input {
-  padding: 17px 0;
-}
+    font-size: 16px;
+  }
+  .caltoptext2 {
+    font-size: 28px;
+  }
 }

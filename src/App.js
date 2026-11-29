@@ -12,20 +12,16 @@ const App = () => {
           </h1>
         </div>
       </header>
-      <section className="section_div flex-grow-1">
-        <div className="container">
-          <div className="row justify-content-center">
-            <div className="col-lg-5 col-xl-4">
-              <Calculator />
-            </div>
-          </div>
+      <section className="section_div">
+        <div className="calwrap">
+          <Calculator />
         </div>
       </section>
       <footer className="footer flex-shrink-0">
         <div className="container">
           <p>
             Made with 💖 | Design and developed by{" "}
-            <a href="https://iamnarugopal.in/" target="_blank" rel="noreferrer">
+            <a href="https://narugopal.vercel.app/" target="_blank" rel="noreferrer">
               Naru Gopal
             </a>
           </p>
